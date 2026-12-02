@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useLanguage } from '@/lib/language-context';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
@@ -73,30 +73,37 @@ export const HeroSection: React.FC = () => {
       <Container size="wide">
         {/* Full-Image Hero Canvas (Text on One Side - Reference Style) */}
         <div className="relative rounded-3xl lg:rounded-[36px] overflow-hidden shadow-xl min-h-[480px] sm:min-h-[540px] lg:min-h-[580px] flex items-center">
-          {/* 1. Cross-Fading Background Images (First: dfiheroimage, Second: realdfiview) */}
+          {/* 1. Seamless Cross-Fading Background Images (Zero gap or background bleed) */}
           <div className="absolute inset-0 z-0">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentSlide}
-                initial={{ opacity: 0, scale: 1.02 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0"
-              >
-                <Image
-                  src={heroImages[currentSlide].src}
-                  alt={heroImages[currentSlide].alt}
-                  fill
-                  priority
-                  sizes="100vw"
-                  className="object-cover object-center lg:object-[center_35%]"
-                />
-              </motion.div>
-            </AnimatePresence>
+            {heroImages.map((img, idx) => {
+              const isBase = idx === 0;
+              const isActive = currentSlide === idx;
+              return (
+                <motion.div
+                  key={img.src}
+                  initial={false}
+                  animate={{
+                    opacity: isBase ? 1 : isActive ? 1 : 0,
+                    scale: isActive ? 1 : 1.02,
+                  }}
+                  transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0"
+                  style={{ zIndex: isBase ? 0 : 1 }}
+                >
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="object-cover object-center lg:object-[center_35%]"
+                  />
+                </motion.div>
+              );
+            })}
 
             {/* Directional gradient: Deep shade on left for text clarity, crystal clear view on right */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/30 lg:bg-gradient-to-r lg:from-black/85 lg:via-black/50 lg:to-transparent z-[1]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/30 lg:bg-gradient-to-r lg:from-black/85 lg:via-black/50 lg:to-transparent z-[2]" />
           </div>
 
           {/* 2. Content overlay on one side (Left Side) */}
